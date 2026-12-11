@@ -43,7 +43,7 @@ makes a network request, and the whole thing is 80 KB.
 
 ## 🎮 How it plays
 
-- **One input, four registers.** The innermost lane is the bass, the outermost the treble. A key is
+- **One input, four registers.** The outermost lane is the bass, the innermost the treble. A key is
   live for a short window as it crosses the mark: dead-on is `perfect`, early/late is `good` or
   `late`, and letting it pass is a `miss`.
 - **Chords exist.** Two or three keys can share a beat, so one well-timed tap resolves all of them.
@@ -68,7 +68,7 @@ makes a network request, and the whole thing is 80 KB.
 | Input | Action |
 | --- | --- |
 | **tap / click** the ring | strike the key crossing the mark at that radius |
-| <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> | the four registers, innermost to outermost |
+| <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> | the four registers, outermost to innermost |
 | <kbd>Space</kbd> | strike the nearest key — one finger is enough |
 | <kbd>T</kbd> | cycle the theme |
 | <kbd>M</kbd> | mute |
