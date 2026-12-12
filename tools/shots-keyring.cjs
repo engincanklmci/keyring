@@ -1,6 +1,7 @@
-/* Drives KEYRING in headless Chrome over CDP: five viewports, a bot that strikes every key of
-   a piece at its exact beat, the nickname board, the theme switch, the escape stack, and a frame
-   budget measurement. Prints one line per assertion group and exits non-zero on any failure. */
+/* Drives KEYRING in headless Chrome over CDP: six viewports, a bot that strikes every key of
+   a piece at its exact beat, a sloppier bot that never touches the opening bars, the entry-curve
+   ramp, the nickname board, the theme switch, the escape stack, and a frame budget measurement.
+   Prints one line per assertion group and exits non-zero on any failure. */
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -30,6 +31,7 @@ const VIEWPORTS = [
   { name: 'phone-portrait', w: 390, h: 844, dpr: 3, touch: true },
   { name: 'phone-landscape', w: 844, h: 390, dpr: 3, touch: true },
   { name: 'phone-small', w: 360, h: 640, dpr: 2, touch: true },
+  { name: 'phone-tall', w: 412, h: 915, dpr: 2, touch: true },
   { name: 'tablet', w: 1024, h: 768, dpr: 2, touch: true },
   { name: 'desktop', w: 1440, h: 900, dpr: 1, touch: false },
 ];
@@ -225,8 +227,8 @@ const VIEWPORTS = [
        object itself is the only honest record of whether the key sounded. */
     const run = [];
     /* The note data is seeded and viewport-independent, so only the reference viewport
-       strikes all six pieces; the others prove the easiest and the densest. */
-    const set = vp.name === 'desktop' ? [0, 1, 2, 3, 4, 5] : [0, 3];
+       strikes all six pieces; the others prove the gentlest and the densest. */
+    const set = vp.name === 'desktop' ? [0, 1, 2, 3, 4, 5] : [0, 5];
     for (const p of set) {
       await ev(`window.__game.reset(); document.querySelector('[data-piece="${p}"]').click(); window.__game.start();`);
       const r = await ev(`
@@ -261,11 +263,18 @@ const VIEWPORTS = [
          ever raised above every reachable score nobody earns the top rank, and if they are
          lowered the tutorial piece maxes it out. Both read as a passing game and a dead board. */
       if (vp.name === 'desktop') {
+        /* The ladder is tuned to these measured scores, so every tier has to be pinned to one:
+           a threshold above every reachable score is a rank nobody earns, and a threshold the
+           tutorial piece walks past in a single clean run makes the board meaningless. Both are
+           asserted here rather than in the README, because the README cannot fail a build. */
+        const EXPECT = { lullaby: 3, prelude: 4, nocturne: 5, waltz: 6, stride: 7, etude: 7 };
         const lad = await ev(`
           var scores=${JSON.stringify(run.map(r => r.score))}, ids=${JSON.stringify(run.map(r => r.piece))};
-          var got=scores.map(function(s,i){var r=window.__game.rank(s);return {id:ids[i],i:r.i,name:r.name};});
-          return JSON.stringify({got:got, top:got.map(function(g){return g.i;}),
-            first:window.__game.rank(-1).name});`);
+          var got=scores.map(function(s,i){var r=window.__game.rank(s);return {id:ids[i],i:r.i,name:r.name,score:s};});
+          var T=window.__game.tune(), names=[];
+          for (var s=0;s<200000;s+=250){var r=window.__game.rank(s);if(names.indexOf(r.name)<0)names.push(r.name);}
+          return JSON.stringify({got:got, top:got.map(function(g){return g.i;}), ranks:T.ranks,
+            earned:names.length, first:window.__game.rank(-1).name, maxScore:Math.max.apply(null,scores)});`);
         console.log(vp.name, 'ladder', JSON.stringify(lad));
         ok(lad && !lad.__err, vp.name + ': ladder read failed', lad);
         if (lad && lad.got) {
@@ -273,6 +282,49 @@ const VIEWPORTS = [
           const lull = lad.got.find(g => g.id === 'lullaby');
           ok(lull && lull.i < 7, vp.name + ': the tutorial piece maxes the ladder', lull);
           ok(lad.got.every(g => g.name), vp.name + ': a rank tier has no name', lad.got);
+          ok(lad.ranks.length === 8 && lad.ranks.every((v, i) => i === 0 || v > lad.ranks[i - 1]),
+            vp.name + ': rank thresholds are not eight rising steps', lad.ranks);
+          ok(lad.ranks[0] === 0, vp.name + ': the first tier is not free', lad.ranks);
+          ok(lad.earned === 8, vp.name + ': not every tier is earnable below 200k', lad.earned);
+          for (const [i, th] of lad.ranks.entries())
+            ok(th <= lad.maxScore, vp.name + ': tier ' + i + ' at ' + th + ' is above every measured clean run (' + lad.maxScore + ')', lad.got);
+          for (const g of lad.got)
+            ok(g.i === EXPECT[g.id], vp.name + ': a clean ' + g.id + ' at ' + g.score + ' should read tier ' + EXPECT[g.id] + ', got ' + g.i + ' ' + g.name, lad.got);
+        }
+        /* The picker advertises a length per piece; those numbers used to be hand-typed and had
+           drifted from what the generator actually writes. Assert the chip against the notes. */
+        const claim = await ev(`
+          var ps=window.__game.pieces(), out=[];
+          for(var i=0;i<ps.length;i++){var p=ps[i],m=Math.floor(p.len/60),s=Math.floor(p.len%60);
+            out.push({id:p.def.id,claim:p.def.time,measured:m+':'+(s<10?'0':'')+s,notes:p.notes.length,
+              chip:document.querySelector('[data-piece="'+i+'"]').textContent});}
+          return JSON.stringify(out);`);
+        console.log(vp.name, 'claims', JSON.stringify(claim));
+        ok(Array.isArray(claim) && claim.every(c => c.claim === c.measured),
+          vp.name + ': a piece advertises a length the generator does not write', claim);
+        ok(Array.isArray(claim) && claim.every(c => String(c.chip).indexOf(c.claim) >= 0),
+          vp.name + ': the picker chip does not show the measured length', claim);
+        ok(Array.isArray(claim) && claim[0].id === 'lullaby' && claim[1].id === 'prelude',
+          vp.name + ': the picker does not open on the two gentlest pieces', claim && claim.map(c => c.id));
+        /* Every piece has to open thinner AND slower than it runs: that is the entry curve, and a
+           regenerated note table that quietly front-loads difficulty would pass every other gate. */
+        const ramp = await ev(`
+          var ps=window.__game.pieces(), out=[];
+          for(var i=0;i<ps.length;i++){var r=window.__game.ramp(i),p=ps[i];
+            var body=0,n=0;for(var b=4;b<p.bars;b++){body+=r[b];n++;}
+            out.push({id:p.def.id,intro:r.slice(0,2),first:r[0],last:r[r.length-1],
+              bodyPerBar:Math.round(body/n*100)/100,
+              headGap:Math.round((p.barT[1]-p.barT[0])*1000),
+              nominal:Math.round(p.spb*(p.def.kind==='waltz'?3:4)*1000),
+              tailGap:Math.round((p.barT[p.bars-1]-p.barT[p.bars-2])*1000)});}
+          return JSON.stringify(out);`);
+        console.log(vp.name, 'ramp', JSON.stringify(ramp));
+        ok(Array.isArray(ramp) && !ramp.__err, vp.name + ': ramp read failed', ramp);
+        if (Array.isArray(ramp)) for (const r of ramp) {
+          ok(r.first < r.bodyPerBar, vp.name + ' ' + r.id + ': the opening bar is as dense as the body', r);
+          ok(r.intro[0] <= r.intro[1] && r.intro[1] <= r.bodyPerBar, vp.name + ' ' + r.id + ': density bumps inside the opening', r);
+          ok(r.headGap > r.nominal, vp.name + ' ' + r.id + ': the introduction is not taken slower', r);
+          ok(r.tailGap === r.nominal, vp.name + ' ' + r.id + ': the body never reaches notated tempo', r);
         }
       }
     }
@@ -504,22 +556,124 @@ const VIEWPORTS = [
     'theme did not survive a reload', after && { theme: after.theme, sel: after.sel });
   console.log('reload', JSON.stringify(before), '→', JSON.stringify(after));
 
-  /* ---- the misses that end a piece ---- */
-  await ev(`document.querySelector('[data-piece="3"]').click(); window.__game.start();`);
-  const n4 = await ev('return window.__game.pieces()[3].notes.length');
-  let die = null;
-  for (let i = 0; i < 6; i++) {                 /* the clock, not the bot, has to catch each miss */
-    await ev(`window.__game.jump(window.__game.pieces()[3].notes[${i}].t + 0.4)`);
-    await wait(90);
-    die = await ev(`return JSON.stringify({mode:window.__game.mode(),pips:window.__game.pips(),
-      judged:window.__game.state().judged,combo:window.__game.state().combo})`);
-    if (die && die.mode === 'report') break;
+  /* EN and TR are two dictionaries, and a key that only exists in one of them renders as the
+     raw key string in the other language. Parity is therefore a gate, not a code-review habit.
+     Rank names are the one place a loanword is allowed to be identical in both. */
+  const parity = await ev(`
+    var en=window.__game.strings().en, tr=window.__game.strings().tr;
+    var ka=Object.keys(en), kt=Object.keys(tr), blank=[], same=[], n=0;
+    function walk(a,b,path){
+      for (var k in a){
+        if (a[k] && typeof a[k] === 'object'){ walk(a[k], (b||{})[k] || {}, path + k + '.'); continue; }
+        n++;
+        if (!a[k] || !(b||{})[k]) blank.push(path + k);
+        else if (a[k] === b[k]) same.push(path + k);
+      }
+    }
+    walk(en, tr, '');
+    return JSON.stringify({missing:kt.filter(function(k){return ka.indexOf(k)<0;}),
+      absent:ka.filter(function(k){return kt.indexOf(k)<0;}), blank:blank, same:same, n:n,
+      ranks:[en.ranks.length, tr.ranks.length]});`);
+  console.log('i18n parity', JSON.stringify(parity));
+  ok(parity && !parity.missing.length && !parity.absent.length, 'EN and TR dictionaries have different keys', parity);
+  ok(parity && !parity.blank.length, 'a localised string is empty', parity && parity.blank);
+  ok(parity && parity.ranks[0] === 8 && parity.ranks[1] === 8, 'the rank ladder is not eight tiers in both languages', parity && parity.ranks);
+  ok(parity && parity.same.filter(s => s.indexOf('ranks.') !== 0).length === 0,
+    'a user-visible string was never translated', parity && parity.same);
+
+  /* ---- the difficulty contract: windows, the string budget, the ramp, the encore ---- */
+  /* Direct player feedback on the shipped build was that the games are too hard to finish. These
+     gates are the answer, stated as numbers: how wide a window is, how many mistakes a run can
+     carry, and whether a bot that never touches the opening of a piece still reaches its last bar.
+     If anyone tightens this again the harness fails, which is the only reason a README can print it. */
+  const tune = await ev('return JSON.stringify(window.__game.tune())');
+  console.log('tuning', JSON.stringify(tune));
+  ok(tune && !tune.__err, 'tuning read failed', tune);
+  ok(tune && Math.round(tune.perf * 1000) === 95 && Math.round(tune.good * 1000) === 170 &&
+    Math.round(tune.early * 1000) === 215, 'timing windows are not the published 95/170/215 ms', tune);
+  ok(tune && tune.perf < tune.good && tune.good < tune.early, 'judgement windows are not nested', tune);
+  ok(tune && tune.pips === 5 && tune.lossPerPip === 6, 'the string budget is not 5 pips drained every 6th loss', tune);
+  ok(tune && tune.retune === 20 && tune.encoreSmall === 40 && tune.encoreBig === 90,
+    'the retune and encore thresholds are not the published 20/40/90', tune);
+  /* One tap resolves every live key in its own lane, so the interval a window has to respect is the
+     tightest gap *within a lane*, not the tightest gap on the page. If the miss grace ever grew past
+     that, one late thumb would swallow the next beat for free and the game would play itself. Notes
+     written at the same instant are a chord and are deliberately excluded. */
+  const gaps = await ev(`
+    var ps=window.__game.pieces(), out=[];
+    for(var i=0;i<ps.length;i++){
+      var n=ps[i].notes, min=9, byLane=[[],[],[],[]];
+      for(var k=1;k<n.length;k++){var d=n[k].t-n[k-1].t; if(d>0.0001&&d<min)min=d;}
+      for(var q=0;q<n.length;q++) byLane[n[q].lane].push(n[q]);
+      var lmin=9;
+      for(var L2=0;L2<4;L2++){var a=byLane[L2].sort(function(x,y){return x.t-y.t;});
+        for(var k2=1;k2<a.length;k2++){var d2=a[k2].t-a[k2-1].t; if(d2>0.0001&&d2<lmin)lmin=d2;}}
+      out.push({id:ps[i].def.id,gap:Math.round(min*1000),laneGap:Math.round(lmin*1000)});}
+    return JSON.stringify(out);`);
+  console.log('note gaps (ms)', JSON.stringify(gaps));
+  ok(Array.isArray(gaps) && gaps.every(g => g.laneGap > Math.round(tune.early * 1000)),
+    'a judgement window is wider than the tightest same-lane note gap', gaps);
+
+  /* One scripted run that never touches the first K keys, then strikes every remaining key on its
+     exact beat. A frame is awaited per skipped key, so the clock itself charges the misses. */
+  const sloppy = async (id, K) => {
+    await ev(`window.__game.reset();
+      var ps=window.__game.pieces(), idx=0;
+      for(var i=0;i<ps.length;i++) if(ps[i].def.id==='${id}') idx=i;
+      document.querySelector('[data-piece="'+idx+'"]').click(); window.__game.start();`);
+    const r = await ev(`
+      return new Promise(function(res){
+        var ps=window.__game.pieces(), idx=0, i=0, struck=0;
+        for(var q=0;q<ps.length;q++) if(ps[q].def.id==='${id}') idx=q;
+        var n=ps[idx].notes, T=window.__game.tune(), K=${K};
+        function done(){
+          var st=window.__game.state();
+          res(JSON.stringify({piece:'${id}', K:K, notes:n.length, struck:struck,
+            pips:window.__game.pips(), loss:st.loss, score:window.__game.score(),
+            mode:window.__game.mode(), kick:document.getElementById('repKick').textContent,
+            enc:st.encore, best:st.best}));
+        }
+        function step(){
+          if (window.__game.mode() !== 'play') return done();
+          if (i < K && n[i]) { window.__game.jump(n[i].t + T.early + 0.02); i++; return requestAnimationFrame(step); }
+          for (; i<n.length; i++){ window.__game.jump(n[i].t); window.__game.strike(n[i].lane); if(n[i].hit) struck++; }
+          window.__game.jump(ps[idx].len + 0.5);
+          requestAnimationFrame(function(){ requestAnimationFrame(done); });
+        }
+        step();
+      });`);
+    return r;
+  };
+
+  for (const [id, K] of [['lullaby', 12], ['prelude', 12], ['etude', 20], ['nocturne', 20]]) {
+    const s = await sloppy(id, K);
+    console.log('survive', JSON.stringify(s));
+    ok(s && !s.__err, id + ': sloppy run failed', s);
+    ok(s && s.mode === 'report', id + ': sloppy run never reached a report', s);
+    ok(s && s.kick === 'the piece ended', id + ': ' + K + ' skipped openings collapsed the piece instead of finishing it', s);
+    ok(s && s.pips > 0, id + ': strings exhausted inside the first ' + K + ' keys', s);
+    ok(s && s.score > 0, id + ': no score after a sloppy run', s);
   }
-  console.log('notes in etude', n4);
-  ok(die && die.mode === 'report', 'three untouched keys did not end the piece', die);
-  ok(die && die.pips <= 0, 'pips not exhausted at the end', die);
-  console.log('death', JSON.stringify(die));
-  await shot('death-report');
+  /* Twenty is the documented floor of survival, and a refund has to be visible in it: twenty
+     losses drain at most three strings, so anything above two pips left means the streak paid
+     a string back. */
+  const deep = await sloppy('lullaby', 20);
+  console.log('deep', JSON.stringify(deep));
+  ok(deep && deep.kick === 'the piece ended' && deep.pips > 0, 'twenty skipped opening keys ended Warm Milk early', deep);
+  ok(deep && deep.pips > tune.pips - Math.floor(deep.loss / tune.lossPerPip),
+    'a clean streak never returned a slack string', deep);
+  /* The budget is still finite: a run that touches nothing collapses. */
+  const dead = await sloppy('lullaby', 200);
+  console.log('death', JSON.stringify(dead));
+  ok(dead && dead.mode === 'report' && dead.pips <= 0, 'an untouched piece never ran out of strings', dead);
+  ok(dead && dead.kick === 'the ring went cold', 'a collapsed run did not report the cold ring', dead);
+  ok(dead && dead.loss >= tune.pips * tune.lossPerPip, 'the run died before spending its whole budget', dead);
+  await shot('sloppy-report');
+  /* The encore has to be reachable inside a single gentle piece — that was the complaint. */
+  const enc = await sloppy('lullaby', 0);
+  ok(enc && enc.enc >= 2, 'the encore never opened inside the tutorial piece', enc);
+  const encBig = await sloppy('etude', 0);
+  ok(encBig && encBig.enc >= 3, 'the encore never reached its third tier on the densest piece', encBig);
 
   /* ---- audio actually runs ---- */
   const au = await ev(`

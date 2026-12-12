@@ -52,8 +52,8 @@
     opacity:0;transition:opacity .2s,transform .2s}
   #combo.on{opacity:1}
   #combo.pop{transform:scale(1.22)}
-  #pips{display:flex;gap:5px}
-  .pip{width:9px;height:9px;border-radius:50%;border:1px solid var(--line);background:transparent;transition:background .3s,box-shadow .3s}
+  #pips{display:flex;gap:4px}
+  .pip{width:8px;height:8px;border-radius:50%;border:1px solid var(--line);background:transparent;transition:background .3s,box-shadow .3s}
   .pip.full{background:var(--warm);box-shadow:0 0 10px var(--glow)}
   .pip.low{background:var(--bad);border-color:var(--bad);box-shadow:0 0 12px rgba(var(--rgb-bad),.6)}
   #pieceLab{font-size:clamp(10px,2.3vw,12px);letter-spacing:.2em;text-transform:uppercase;color:var(--dim);text-align:center}
@@ -419,7 +419,8 @@ var L = {
     pieceSect:"choose a piece", themeSect:"theme", play:"Play", board:"Records", repMenu:"Menu",
     keysRow:"<kbd>A S D F</kbd> or tap · <kbd>T</kbd> theme · <kbd>M</kbd> mute · <kbd>Esc</kbd> pause",
     fine:'Made in Istanbul by one person as <b>Upstate Interactive</b>. Everything is generated inside this one file — no downloads, no trackers. AI-assisted build; human direction, tuning and testing.',
-    score:"score", combo:"combo", piece:"piece", bar:"bar", encore:"encore ×2",
+    score:"score", combo:"combo", piece:"piece", bar:"bar", encore:"encore ×2", encoreBig:"encore ×3",
+    strings:"strings left",
     judged:{perfect:"perfect", good:"good", late:"late", miss:"missed", stray:"quiet"},
     repKick:"the piece ended", repKickOut:"the ring went cold",
     stAcc:"accuracy", stCombo:"best combo", stKeys:"keys struck", stTime:"time", stPiece:"piece",
@@ -429,7 +430,7 @@ var L = {
     empty:"no runs yet. play a piece and leave a name.",
     pauseTitle:"Held", pauseBody:"The ring is waiting. Nothing is draining while you are here.",
     resume:"Resume", quit:"End piece", helpTitle:"How it plays", helpBack:"Back", again:"Again",
-    helpBody:"Keys travel around the ring toward the mark at the bottom. <b>Tap the ring</b> where a key crosses the mark, or press <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> for the four registers. <kbd>Space</kbd> plays the nearest key, so one finger is enough. A clean run lights the ring; every 100 keys in a row opens the encore and doubles the score. Three misses and the piece collapses before it resolves.",
+    helpBody:"Keys travel around the ring toward the mark at the bottom. <b>Tap the ring</b> where a key crosses the mark, or press <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> for the four registers. <kbd>Space</kbd> plays the nearest key, so one finger is enough. Every piece opens thin and slow and builds as it goes. A slip always breaks the streak and cools the ring, but a string only goes slack on every sixth one — there are five, and a clean run of 20 keys pulls one back up. Forty keys in a row opens the encore, ninety takes it to ×3.",
     lblDate:"date", lblName:"name",
     hint:"tap as a key crosses the mark", soundOn:"Sound on", soundOff:"Sound off",
     promoted:"promoted to {r}", rankNext:"{n} to {r}", rankMax:"top rank on this device",
@@ -442,7 +443,8 @@ var L = {
     pieceSect:"parça seç", themeSect:"tema", play:"Oyna", board:"Rekorlar", repMenu:"Menü",
     keysRow:"<kbd>A S D F</kbd> veya dokun · <kbd>T</kbd> tema · <kbd>M</kbd> sessiz · <kbd>Esc</kbd> duraklat",
     fine:'İstanbul\'da tek kişi tarafından, <b>Upstate Interactive</b> olarak yapıldı. Her şey bu tek dosyanın içinde üretilir — indirme yok, izleyici yok. Üretime yapay zekâ eşlik etti; yön, ayar ve test insandı.',
-    score:"puan", combo:"kombo", piece:"parça", bar:"ölçü", encore:"bis ×2",
+    score:"puan", combo:"kombo", piece:"parça", bar:"ölçü", encore:"bis ×2", encoreBig:"bis ×3",
+    strings:"çalınan tel",
     judged:{perfect:"mükemmel", good:"iyi", late:"geç", miss:"kaçtı", stray:"sessiz"},
     repKick:"parça bitti", repKickOut:"halka soğudu",
     stAcc:"isabet", stCombo:"en uzun kombo", stKeys:"çalışan tuş", stTime:"süre", stPiece:"parça",
@@ -452,7 +454,7 @@ var L = {
     empty:"henüz kayıt yok. bir parça çal ve bir isim bırak.",
     pauseTitle:"Beklemede", pauseBody:"Halka seni bekliyor. Burada olduğun sürece hiçbir şey azalmıyor.",
     resume:"Devam", quit:"Parçayı bitir", helpTitle:"Nasıl oynanır", helpBack:"Geri", again:"Tekrar",
-    helpBody:"Tuşlar halka boyunca aşağıdaki işarete doğru döner. Bir tuş işareti geçerken <b>halkaya dokun</b>, ya da dört ses taraması için <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> tuşlarına bas. <kbd>Space</kbd> en yakın tuşu çalar, tek parmak yeter. Temiz seri halkayı aydınlatır; her 100 tuşta bis açılır ve puan ikiye katlanır. Üç kaçırma parçayı çözülmeden bitirir.",
+    helpBody:"Tuşlar halka boyunca aşağıdaki işarete doğru döner. Bir tuş işareti geçerken <b>halkaya dokun</b>, ya da dört ses taraması için <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> tuşlarına bas. <kbd>Space</kbd> en yakın tuşu çalar, tek parmak yeter. Her parça seyrek ve yavaş açılır, ilerledikçe büyür. Bir kaçırmada seri kırılır ve halka soğur; ama tel yalnızca altıncı kaçırmada gevşer — beş telin var, 20 tuşluk temiz seri birini geri çeker. Kırk tuşluk seri bisi açar, doksan onu ×3'e taşır.",
     lblDate:"tarih", lblName:"isim",
     hint:"tuş işareti geçerken dokun", soundOn:"Ses açık", soundOff:"Ses kapalı",
     promoted:"{r} oldun", rankNext:"{r} için {n}", rankMax:"bu cihazdaki en yüksek rütbe",
@@ -709,103 +711,165 @@ function laneFor(midi, lo, hi){
   return Math.min(3, Math.max(0, Math.floor(q * 4)));
 }
 
+/* Listed easiest first, because this is the order a stranger reads the picker in. The first two
+   chips have to be chips a person can finish on their first try — the ladder below them is the
+   ambition, not the door. */
 var PIECE_DEFS = [
   { id:"lullaby", seed:11, bpm:66, sc:"pentaM", root:0, lo:52, hi:79, bars:18, dens:4, kind:"melody",
-    prog:[0,4,0,5], name:"Warm Milk", nameTr:"Ilık Süt", time:"1:10", level:"gentle", levelTr:"yumuşak" },
-  { id:"waltz", seed:207, bpm:96, sc:"maj", root:0, lo:45, hi:81, bars:26, dens:3, kind:"waltz",
-    prog:[0,4,5,4], name:"Copper Waltz", nameTr:"Bakır Valz", time:"0:55", level:"steady", levelTr:"dengeli" },
-  { id:"nocturne", seed:3113, bpm:72, sc:"min", root:9, lo:43, hi:84, bars:22, dens:4, kind:"arp",
-    prog:[0,5,3,7], name:"Night Ferry", nameTr:"Gece Vapuru", time:"1:10", level:"wide", levelTr:"geniş" },
-  { id:"etude", seed:404, bpm:126, sc:"mix", root:7, lo:50, hi:88, bars:22, dens:8, kind:"runs",
-    prog:[0,3,7,5], name:"Sixteen", nameTr:"On Altı", time:"0:55", level:"hard", levelTr:"zor" },
-  { id:"stride", seed:5150, bpm:112, sc:"maj", root:0, lo:41, hi:83, bars:24, dens:4, kind:"stride",
-    prog:[0,9,3,7], name:"Back Room Stride", nameTr:"Arka Oda Stride", time:"0:55", level:"swung", levelTr:"sallantılı" },
+    prog:[0,4,0,5], name:"Warm Milk", nameTr:"Ilık Süt", time:"1:08", level:"gentle", levelTr:"yumuşak" },
   { id:"prelude", seed:606, bpm:58, sc:"dorian", root:2, lo:40, hi:76, bars:20, dens:2, kind:"chords",
-    prog:[0,6,7,0], name:"First Snow", nameTr:"İlk Kar", time:"1:05", level:"sparse", levelTr:"seyrek" }
+    prog:[0,6,7,0], name:"First Snow", nameTr:"İlk Kar", time:"1:25", level:"sparse", levelTr:"seyrek" },
+  { id:"nocturne", seed:3113, bpm:72, sc:"min", root:9, lo:43, hi:84, bars:22, dens:4, kind:"arp",
+    prog:[0,5,3,7], name:"Night Ferry", nameTr:"Gece Vapuru", time:"1:16", level:"wide", levelTr:"geniş" },
+  { id:"waltz", seed:207, bpm:96, sc:"maj", root:0, lo:45, hi:81, bars:26, dens:3, kind:"waltz",
+    prog:[0,4,5,4], name:"Copper Waltz", nameTr:"Bakır Valz", time:"0:50", level:"steady", levelTr:"dengeli" },
+  { id:"stride", seed:5150, bpm:112, sc:"maj", root:0, lo:41, hi:83, bars:24, dens:4, kind:"stride",
+    prog:[0,9,3,7], name:"Back Room Stride", nameTr:"Arka Oda Stride", time:"0:53", level:"swung", levelTr:"sallantılı" },
+  { id:"etude", seed:404, bpm:126, sc:"mix", root:7, lo:50, hi:88, bars:22, dens:8, kind:"runs",
+    prog:[0,3,7,5], name:"Sixteen", nameTr:"On Altı", time:"0:43", level:"hard", levelTr:"zor" }
 ];
+
+/* =======================================================================
+   THE ENTRY CURVE — how a piece gets harder *inside itself*
+   Every piece used to open at full density and full tempo, so the hardest bars of a
+   piece were the first ones a nervous beginner met. Both slopes are now pushed back:
+   an introduction states the theme at half density and about six-sevenths of the tempo,
+   the body arrives by bar five, and the coda echoes the strongest line an octave up.
+   ======================================================================= */
+/** Bars 0-1 are the introduction, 2-3 the lift, the rest the body, the last four the coda. */
+function phaseOf(def, bar){
+  if (bar < 2) return 0;
+  if (bar < 4) return 1;
+  return 2;
+}
+/** How many slots a bar gets: half in the introduction, three quarters in the lift, and never
+    more than the piece is written at — an easing step must not become a bump. */
+function barDens(def, bar){
+  var ph = phaseOf(def, bar), d = def.dens;
+  if (ph === 0) return Math.max(2, Math.min(d, Math.round(d * 0.5)));
+  if (ph === 1) return Math.max(2, Math.min(d, Math.round(d * 0.75)));
+  return d;
+}
+/** The introduction is taken slowly: this is a beat-length multiplier, so bars 0-1 sit at the
+    feel of about 57 BPM where the page is notated at 66, and the piece reaches its written tempo
+    by bar five. A bar is stretched whole; the pulse inside it is never bent. */
+function barRate(def, bar){
+  var ph = phaseOf(def, bar);
+  return ph === 0 ? 1.16 : (ph === 1 ? 1.07 : 1);
+}
+/** The left hand holds out until the lift, so the opening bars are one line, not three. */
+function barChords(def, bar){ return phaseOf(def, bar) > 0; }
+/** How many voices the accompaniment carries in this bar: one, two, then the full hand. */
+function barVoices(def, bar){ return phaseOf(def, bar) + 1; }
 
 function buildPiece(def){
   var R = rng(def.seed), sc = SCALES[def.sc], spb = 60 / def.bpm;
   var barDegs = def.prog;
-  var notes = [], bar, k;
+  var notes = [], barT = [], bar, k, clock = 0;
   for (bar = 0; bar < def.bars; bar++){
     /* def.root is a semitone key, barDegs are scale degrees; the two are only ever
        added to their own kind, or the harmony lands an octave and a third away. */
     var root = barDegs[bar % barDegs.length];
     var beats = def.kind === "waltz" ? 3 : 4;
-    var t0 = bar * spb * beats;
+    var sp = spb * barRate(def, bar);      /* this bar's beat, stretched in the introduction */
+    var t0 = clock; barT.push(t0); clock += sp * beats;
+    var dn = barDens(def, bar);            /* how much of the bar is actually written */
     var chord = chordDegs(sc, root, def.kind === "stride" || def.kind === "etude" ? "seventh" : "triad");
+    var full = barChords(def, bar);        /* does the accompaniment have its chords yet */
 
     if (def.kind === "chords" || def.kind === "melody"){
-      var mel = makePhrase(R, sc, barDegs, bar, 0, def.dens);
-      for (k = 0; k < def.dens; k++){
+      var mel = makePhrase(R, sc, barDegs, bar, 0, dn);
+      for (k = 0; k < dn; k++){
         var d = mel.notes[k].deg;
         var midi = (def.kind === "chords" ? 69 : 60) + def.root + degToSemi(sc, d);
-        notes.push({ t:t0 + k * spb * (def.kind === "chords" ? 2 : 1), midi:clamp(midi, def.lo, def.hi),
-          vel:0.5 + mel.notes[k].accent * 0.4, dur:spb * (def.kind === "chords" ? 3.4 : 1.7),
+        notes.push({ t:t0 + k * sp * (def.kind === "chords" ? 2 : 1), midi:clamp(midi, def.lo, def.hi),
+          vel:0.5 + mel.notes[k].accent * 0.4, dur:sp * (def.kind === "chords" ? 3.4 : 1.7),
           accent:mel.notes[k].accent, bar:bar });
-        if (def.kind === "chords" && k % 2 === 0){
+        if (def.kind === "chords" && k % 2 === 0 && full){
           for (var c = 0; c < 2; c++){
             var bm = 45 + def.root + degToSemi(sc, chord[c]);
-            notes.push({ t:t0 + k * spb * 2, midi:clamp(bm, def.lo, def.hi), vel:0.34, dur:spb * 4.2, accent:0.3, bar:bar });
+            notes.push({ t:t0 + k * sp * 2, midi:clamp(bm, def.lo, def.hi), vel:0.34, dur:sp * 4.2, accent:0.3, bar:bar });
           }
         }
       }
     } else if (def.kind === "waltz"){
       var bass = 36 + def.root + degToSemi(sc, chord[0]);
-      notes.push({ t:t0, midi:clamp(bass, def.lo, def.hi), vel:0.62, dur:spb * 1.6, accent:1, bar:bar });
+      notes.push({ t:t0, midi:clamp(bass, def.lo, def.hi), vel:0.62, dur:sp * 1.6, accent:1, bar:bar });
       for (k = 1; k < 3; k++){
-        for (var c2 = 1; c2 < 3; c2++){
+        for (var c2 = 1; c2 < (full ? 3 : 2); c2++){
           var cm = 57 + def.root + degToSemi(sc, chord[c2]);
-          notes.push({ t:t0 + k * spb, midi:clamp(cm, def.lo, def.hi), vel:0.4, dur:spb * 1.2, accent:0.6, bar:bar });
+          notes.push({ t:t0 + k * sp, midi:clamp(cm, def.lo, def.hi), vel:0.4, dur:sp * 1.2, accent:0.6, bar:bar });
         }
       }
-      var top = 69 + def.root + degToSemi(sc, chord[((bar % 2) + (R() < 0.4 ? 2 : 0)) % chord.length] + (R() < 0.5 ? 7 : 0));
-      notes.push({ t:t0 + (R() < 0.5 ? 0 : spb * 2), midi:clamp(top, def.lo, def.hi), vel:0.7, dur:spb * 1.8, accent:1, bar:bar });
+      if (dn > 2){
+        var top = 69 + def.root + degToSemi(sc, chord[((bar % 2) + (R() < 0.4 ? 2 : 0)) % chord.length] + (R() < 0.5 ? 7 : 0));
+        notes.push({ t:t0 + (R() < 0.5 ? 0 : sp * 2), midi:clamp(top, def.lo, def.hi), vel:0.7, dur:sp * 1.8, accent:1, bar:bar });
+      }
     } else if (def.kind === "arp"){
       var order = [0, 2, 1, 3];
-      for (k = 0; k < def.dens; k++){
+      for (k = 0; k < dn; k++){
         var ai = order[k % order.length];
         var am = 52 + def.root + degToSemi(sc, chord[ai % chord.length]) + (k >= 2 ? 12 : 0);
-        notes.push({ t:t0 + k * spb, midi:clamp(am, def.lo, def.hi),
-          vel:0.4 + (k === 0 ? 0.3 : 0.1), dur:spb * 2.2, accent:k === 0 ? 1 : 0.6, bar:bar });
+        notes.push({ t:t0 + k * sp, midi:clamp(am, def.lo, def.hi),
+          vel:0.4 + (k === 0 ? 0.3 : 0.1), dur:sp * 2.2, accent:k === 0 ? 1 : 0.6, bar:bar });
       }
-      if (bar % 2 === 1){
+      if (bar % 2 === 1 && phaseOf(def, bar) === 2){
         var vm = 76 + def.root + degToSemi(sc, chord[0] + (R() < 0.5 ? 4 : 2));
-        notes.push({ t:t0 + spb * (R() < 0.5 ? 1 : 3), midi:clamp(vm, def.lo, def.hi), vel:0.78, dur:spb * 2.6, accent:1, bar:bar });
+        notes.push({ t:t0 + sp * (R() < 0.5 ? 1 : 3), midi:clamp(vm, def.lo, def.hi), vel:0.78, dur:sp * 2.6, accent:1, bar:bar });
       }
     } else if (def.kind === "runs"){
       var dir = (bar % 4 < 2) ? 1 : -1;
       var base = chord[0] + (bar % 2 ? 7 : 0);
-      for (k = 0; k < def.dens; k++){
+      for (k = 0; k < dn; k++){
         var rd = base + dir * k + (R() < 0.16 ? (R() < 0.5 ? 1 : -1) : 0);
         var rm = 60 + def.root + degToSemi(sc, rd);
-        notes.push({ t:t0 + k * spb / 2, midi:clamp(rm, def.lo, def.hi),
-          vel:0.42 + (k % 2 === 0 ? 0.24 : 0), dur:spb * 0.9, accent:k % 2 === 0 ? 0.85 : 0.5, bar:bar });
+        notes.push({ t:t0 + k * sp / 2, midi:clamp(rm, def.lo, def.hi),
+          vel:0.42 + (k % 2 === 0 ? 0.24 : 0), dur:sp * 0.9, accent:k % 2 === 0 ? 0.85 : 0.5, bar:bar });
       }
     } else { /* stride */
       for (k = 0; k < 4; k++){
         if (k % 2 === 0){
           var sm = 36 + def.root + degToSemi(sc, chord[k === 2 ? 2 : 0]);
-          notes.push({ t:t0 + k * spb, midi:clamp(sm, def.lo, def.hi), vel:0.6, dur:spb * 0.85, accent:0.9, bar:bar });
+          notes.push({ t:t0 + k * sp, midi:clamp(sm, def.lo, def.hi), vel:0.6, dur:sp * 0.85, accent:0.9, bar:bar });
         } else {
-          for (var c3 = 1; c3 < 4; c3++){
+          for (var c3 = 1; c3 < 1 + barVoices(def, bar); c3++){
             var hm = 57 + def.root + degToSemi(sc, chord[c3 % chord.length]);
-            notes.push({ t:t0 + k * spb + (k === 1 ? spb * 0.32 : 0), midi:clamp(hm, def.lo, def.hi),
-              vel:0.42, dur:spb * 0.7, accent:0.55, bar:bar });
+            notes.push({ t:t0 + k * sp + (k === 1 ? sp * 0.32 : 0), midi:clamp(hm, def.lo, def.hi),
+              vel:0.42, dur:sp * 0.7, accent:0.55, bar:bar });
           }
         }
       }
-      if (bar % 4 === 3){
+      if (bar % 4 === 3 && dn > 2){
         var lm = 74 + def.root + degToSemi(sc, chord[0] + 7);
-        notes.push({ t:t0 + spb * 3.5, midi:clamp(lm, def.lo, def.hi), vel:0.8, dur:spb * 1.4, accent:1, bar:bar });
+        notes.push({ t:t0 + sp * 3.5, midi:clamp(lm, def.lo, def.hi), vel:0.8, dur:sp * 1.4, accent:1, bar:bar });
+      }
+    }
+
+    /* The coda: the last four bars double the bar's strongest line an octave away, so the
+       top of a piece is the thick part of it. Runs already carry a full hand per bar. */
+    if (bar >= def.bars - 4 && def.kind !== "runs" && notes.length){
+      var echo = null;
+      for (var e = notes.length - 1; e >= 0 && notes[e].bar === bar; e--)
+        if (!echo || notes[e].accent > echo.accent) echo = notes[e];
+      if (echo){
+        var em = echo.midi + 12 > def.hi ? echo.midi - 12 : echo.midi + 12;
+        if (em !== echo.midi) notes.push({ t:echo.t, midi:clamp(em, def.lo, def.hi),
+          vel:0.46, dur:echo.dur * 1.35, accent:0.85, bar:bar });
       }
     }
   }
   notes.sort(function(a, b){ return a.t - b.t; });
   for (var n = 0; n < notes.length; n++) notes[n].lane = laneFor(notes[n].midi, def.lo, def.hi);
   var last = notes.length ? notes[notes.length - 1].t : 0;
-  return { def:def, notes:notes, spb:spb, len:last + spb * 3, bars:def.bars };
+  return { def:def, notes:notes, spb:spb, len:last + spb * 3, bars:def.bars, barT:barT };
+}
+/** Which bar the clock is in, given the stretched introduction. */
+function barAt(t){
+  if (!S.piece) return 0;
+  var bt = S.piece.barT, i = 0;
+  if (!bt) return 0;
+  while (i < bt.length - 1 && t >= bt[i + 1]) i++;
+  return i;
 }
 function clamp(v, lo, hi){ return v < lo ? lo : (v > hi ? hi : v); }
 
@@ -822,17 +886,27 @@ var MODE = "menu";               /* menu | play | paused | report | board | help
 var LEAD = 1.75;                 /* seconds a key is visible before it must be struck */
 var SWEEP = 2.42;                /* radians travelled in that time */
 var STRIKE = Math.PI / 2;        /* the mark sits at the bottom, under the thumb */
-var W_PERF = 0.055, W_GOOD = 0.11, W_EARLY = 0.17;
+var W_PERF = 0.095, W_GOOD = 0.17, W_EARLY = 0.215;
+/* Windows, measured off the shipped build (was 55 / 110 / 170 ms): ±95 ms is still `perfect`,
+   ±170 ms is `good`, and a key stays liftable for ±215 ms before it is gone. The widest one is
+   deliberately kept under the tightest written gap in the set — Sixteen is in 16ths at 126 BPM,
+   238 ms apart — so a late thumb never swallows the following note for free. */
+var PIPS = 5;                    /* strings on the instrument */
+var LOSS_PER_PIPE = 6;           /* a slack string every sixth cumulative loss, not every loss */
+var RETUNE_STREAK = 20;          /* a clean 20 keys pulls one string back up */
+var ENCORE_SMALL = 40, ENCORE_BIG = 90;   /* streak that opens the encore, and the ×3 tier */
 /* Measured from the reference bot's clean runs, which are the ceiling for each piece:
-   lullaby 18 300, prelude 20 900, nocturne 27 950, waltz 63 100, stride 80 000, étude 90 300.
-   Three misses end a piece, so a finished run is already accurate — the ladder ranks which
-   piece a player can carry to the end: a clean lullaby reaches Chordist, a clean étude alone
-   reaches Kapellmeister. */
-var RANKS_AT = [0, 6000, 12000, 18000, 26000, 45000, 62000, 85000];
+   lullaby 28 000, prelude 34 050, nocturne 45 800, waltz 107 000, stride 135 050, étude 130 240.
+   The ladder is pinned to those numbers, and the harness fails if a tier drifts above what is
+   reachable: a clean Warm Milk reads Chordist, a clean Night Ferry reads Nocturnist, and
+   Kapellmeister needs a clean Sixteen or a clean Back Room Stride. Missing twenty keys out of a
+   first piece still finishes it — and lands two tiers lower, which is the whole point. */
+var RANKS_AT = [0, 8000, 15000, 22000, 30000, 40000, 70000, 120000];
 
 var S = {
   piece:null, idx:0, now:-2.0, score:0, combo:0, best:0, hits:0, struck:0, judged:0,
-  pips:3, streak:0, heat:0, encore:0, lastBar:-1, startedAt:0, elapsed:0, finished:false, clean:true
+  pips:PIPS, loss:0, streak:0, heat:0, encore:0, encoreT:0, lastBar:-1,
+  startedAt:0, elapsed:0, finished:false, clean:true
 };
 var bursts = [], flashes = [0,0,0,0], motes = [], ringFlare = 0, edgeFlash = 0, gatePulse = 0, dust = 0;
 var boardFrom = "menu";
@@ -879,7 +953,8 @@ function startRun(){
   ac(); if (AC && AC.state === "suspended") { try { AC.resume(); } catch(e){} }
   S.piece = pieces()[selPiece];
   S.idx = 0; S.now = -2.0; S.score = 0; S.combo = 0; S.best = 0; S.hits = 0; S.struck = 0;
-  S.judged = 0; S.pips = 3; S.streak = 0; S.heat = 0; S.encore = 0; S.lastBar = -1;
+  S.judged = 0; S.pips = PIPS; S.loss = 0; S.streak = 0; S.heat = 0;
+  S.encore = 0; S.encoreT = 0; S.lastBar = -1;
   S.startedAt = performance.now(); S.elapsed = 0; S.finished = false; S.clean = true;
   bursts.length = 0; flashes = [0,0,0,0]; ringFlare = 0; edgeFlash = 0;
   for (var i = 0; i < S.piece.notes.length; i++){ S.piece.notes[i].hit = false; S.piece.notes[i].miss = false; }
@@ -899,7 +974,7 @@ function judge(dt){
 }
 function mult(){
   var m = 1 + Math.min(3, Math.floor(S.combo / 10) * 0.5);
-  return S.encore > 0 ? m * 2 : m;
+  return S.encore >= 3 ? m * 3 : (S.encore >= 2 ? m * 2 : m);
 }
 
 /**
@@ -941,8 +1016,17 @@ function resolve(n, dt, chained){
     S.combo++; S.streak++;
     if (S.combo > S.best) S.best = S.combo;
     S.heat = Math.min(1, S.heat + (kind === "perfect" ? 0.09 : 0.05));
-    if (S.streak > 0 && S.streak % 24 === 0 && S.pips < 3) S.pips++;
-    if (S.streak >= 100 && S.encore <= 0) { S.encore = 8; encoreOn(); }
+    /* A clean run pays the instrument back: every RETUNE_STREAK keys pulls one slack string
+       up again, so a player who recovers is visibly closer to whole than one who drifts. */
+    if (S.streak > 0 && S.streak % RETUNE_STREAK === 0 && S.pips < PIPS){
+      S.pips++; ringFlare = Math.min(1, ringFlare + 0.5);
+      var AR = ac(); if (AR) blip(mtof(S.piece.def.root + 60) * 2, AR.currentTime, 0.4, 0.2, "triangle");
+    }
+    /* Encore opens at a 40-key streak and climbs to a third tier at 90. Both are reachable
+       inside one short piece, so the doubling is something a player chases on purpose rather
+       than a reward only a flawless étude run ever collects. */
+    if (S.streak >= ENCORE_BIG && S.encore < 3) { S.encore = 3; S.encoreT = 8; encoreOn(); }
+    else if (S.streak >= ENCORE_SMALL && S.encore < 2) { S.encore = 2; S.encoreT = 8; encoreOn(); }
     say(kind, 1);
   }
 
@@ -968,10 +1052,17 @@ function missed(n){
   var A = ac(); if (A) thud(n.midi, A.currentTime, 0.55);
   breakCombo("miss");
 }
+/**
+ * What a mistake actually costs. The streak always breaks — the score stops climbing, the
+ * ring cools, the encore closes, so sloppiness has a price a player can see and hear. A
+ * string only goes slack on every LOSS_PER_PIPE-th cumulative one, which is what lets a
+ * first-time player reach the end of a piece instead of a game-over card at bar three.
+ */
 function breakCombo(kind){
   S.combo = 0; S.streak = 0; S.heat = Math.max(0, S.heat - 0.34); S.clean = false;
-  if (S.encore > 0) { S.encore = 0; encoreOn(); }
-  S.pips--; edgeFlash = 1;
+  if (S.encore > 0) { S.encore = 0; S.encoreT = 0; encoreOn(); }
+  S.loss++;
+  if (S.loss % LOSS_PER_PIPE === 0) { S.pips--; edgeFlash = 1; }
   say(kind, 1);
   paintHud();
   if (S.pips <= 0) finish(false);
@@ -979,7 +1070,7 @@ function breakCombo(kind){
 function encoreOn(){
   var on = S.encore > 0;
   ui.encore.classList.toggle("on", on);
-  ui.encore.textContent = on ? t("encore") : "";
+  ui.encore.textContent = on ? t(S.encore >= 3 ? "encoreBig" : "encore") : "";
 }
 var sayT = 0;
 function say(kind, alpha){
@@ -1026,10 +1117,11 @@ function paintHud(force){
   }
   if (force || last.pips !== S.pips) {
     var h = "";
-    for (var i = 0; i < 3; i++) h += '<span class="pip ' + (i < S.pips ? (S.pips === 1 ? "low" : "full") : "") + '"></span>';
+    for (var i = 0; i < PIPS; i++) h += '<span class="pip ' + (i < S.pips ? (S.pips <= 2 ? "low" : "full") : "") + '"></span>';
     ui.pips.innerHTML = h; last.pips = S.pips;
+    ui.pips.setAttribute("aria-label", t("strings") + " " + S.pips + "/" + PIPS);
   }
-  var bar = S.piece ? Math.min(S.piece.bars, Math.floor(Math.max(0, S.now) / (S.piece.spb * (S.piece.def.kind === "waltz" ? 3 : 4))) + 1) : 0;
+  var bar = S.piece ? Math.min(S.piece.bars, barAt(Math.max(0, S.now)) + 1) : 0;
   if (force || last.bar !== bar) { ui.barLab.textContent = t("bar") + " " + bar + " / " + (S.piece ? S.piece.bars : 0); last.bar = bar; }
 }
 
@@ -1051,10 +1143,10 @@ function frame(ts){
       if (!notes[S.idx].hit && !notes[S.idx].miss) missed(notes[S.idx]);
       S.idx++;
     }
-    if (S.encore > 0) { S.encore -= dt; if (S.encore <= 0) encoreOn(); }
+    if (S.encore > 0) { S.encoreT -= dt; if (S.encoreT <= 0) { S.encore = 0; encoreOn(); } }
     S.heat = Math.max(0, S.heat - dt * 0.16);
     if (S.now > S.piece.len) { finish(true); }
-    var b = Math.floor(Math.max(0, S.now) / (S.piece.spb * (S.piece.def.kind === "waltz" ? 3 : 4)));
+    var b = barAt(Math.max(0, S.now));
     if (b !== S.lastBar && S.now > 0) { S.lastBar = b; var A = ac(); if (A) click(A.currentTime, 0.012, 900); }
   }
   for (var i = bursts.length - 1; i >= 0; i--){
@@ -1153,7 +1245,7 @@ function drawRing(){
   if (S.encore > 0){
     g2.beginPath(); g2.arc(CX, CY, R + 8, 0, 6.2832);
     g2.strokeStyle = rgba(RGB.warm, 0.35 + Math.sin(performance.now() / 120) * 0.15);
-    g2.lineWidth = 2; g2.stroke();
+    g2.lineWidth = S.encore >= 3 ? 3.5 : 2; g2.stroke();
   }
 
   for (var i = 0; i < notes.length; i++){
@@ -1535,6 +1627,7 @@ function applyLang(){
   paintMenu();
   if (MODE === "report") { document.getElementById("repRank").innerHTML = rankHTML(S.score); }
   if (MODE === "board") showBoard(boardFrom);
+  if (MODE === "play") paintHud(true);
 }
 (function boot(){
   var th = THEMES[0];
@@ -1559,6 +1652,7 @@ window.__game = {
   now:function(){ return S.now; },
   jump:function(t){ if (S.piece) S.now = t; },
   board:showBoard, theme:setTheme, lang:function(l){ lang = l; applyLang(); },
+  strings:function(){ return L; },
   reset:function(){ save.board = {}; save.nick = ""; persist(); },
   fps:function(){ return fps; },
   /* CSS-pixel ring geometry plus the device ratio, so a pixel probe lands on the
@@ -1567,6 +1661,20 @@ window.__game = {
   /* The ladder is tuned against measured clean-run scores, so the harness has to be able to
      read it back; without this the thresholds could drift above every reachable score. */
   rank:function(s){ return rankFor(s); },
+  /* The difficulty contract the README and the store page quote: windows, the string budget,
+     the encore thresholds and the ladder. Exposed so the harness can assert the copy against
+     the build instead of trusting a comment. */
+  tune:function(){ return { perf:W_PERF, good:W_GOOD, early:W_EARLY, pips:PIPS,
+    lossPerPip:LOSS_PER_PIPE, retune:RETUNE_STREAK, encoreSmall:ENCORE_SMALL, encoreBig:ENCORE_BIG,
+    ranks:RANKS_AT.slice(), lead:LEAD }; },
+  /* Notes per bar, so "every piece opens thin and builds" is a measurable claim. */
+  ramp:function(i){
+    var p = pieces()[i], out = [], n;
+    for (var b = 0; b < p.bars; b++) out.push(0);
+    for (n = 0; n < p.notes.length; n++) out[p.notes[n].bar]++;
+    return out;
+  },
+  loss:function(){ return S.loss; },
   pieces:pieces
 };
 </script>
