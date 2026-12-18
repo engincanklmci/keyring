@@ -14,8 +14,11 @@ const CANDIDATES = [
   '/usr/bin/google-chrome', '/usr/bin/chromium',
 ];
 const CHROME = process.env.CHROME || CANDIDATES.find(p => fs.existsSync(p)) || 'chrome';
+/* --disable-gpu is required: with the GPU compositor this capture comes back as a 630px tile
+   repeated twice across the 1260px surface, so the cover art is a mirrored page. */
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`,
-  `--user-data-dir=${UDD}`, '--no-first-run', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
+  `--user-data-dir=${UDD}`, '--no-first-run', '--disable-gpu', '--hide-scrollbars',
+  '--force-color-profile=srgb', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
 
 const FILE = 'file://' + path.join(__dirname, '..', 'index.html');
 const OUT = process.env.OUT || path.join(os.tmpdir(), 'upstate', 'keyring-cover');
@@ -58,7 +61,9 @@ function wsConnect(url) {
     return r.result && r.result.result ? r.result.result.value : null;
   };
   await send('Page.enable'); await send('Runtime.enable');
-  await send('Emulation.setDeviceMetricsOverride', { width: 1260, height: 1000, deviceScaleFactor: 1, mobile: false });
+  /* 630x500 CSS at 2x, not 1260x1000 at 1x: the game's wide layout anchors the ring off-frame,
+     and the itch cover is the phone-shaped composition anyway. Same numbers cdp-render uses. */
+  await send('Emulation.setDeviceMetricsOverride', { width: 630, height: 500, deviceScaleFactor: 2, mobile: false });
   await send('Page.navigate', { url: FILE });
   await wait(2500);
 

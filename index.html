@@ -112,6 +112,9 @@
   .cta:focus-visible{outline:2px solid var(--lit);outline-offset:3px}
   .cta.ghost{color:var(--dim);border-color:var(--line2)}
   .cta.ghost:hover{background:var(--tint);color:var(--lit);border-color:var(--line)}
+  /* The support link is an anchor, not a button: it must look like the other calls to action
+     without ever being fetched, so the build keeps its zero-network promise. */
+  a.cta{display:inline-block;text-align:center;text-decoration:none;line-height:1.2}
   .keys{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px;
     font-size:clamp(9.5px,2.1vw,11px);letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
   kbd{font-family:var(--mono);font-size:.92em;border:1px solid var(--line2);border-bottom-width:2px;
@@ -286,6 +289,7 @@
       <button class="cta" id="playBtn">Play</button>
       <button class="cta ghost" id="boardBtn">Records</button>
       <button class="cta ghost" id="helpBtn">How it plays</button>
+      <button class="cta ghost" id="supportBtn">Support</button>
     </div>
     <div class="keys" id="keysRow"></div>
     <p class="fine" id="fine"></p>
@@ -330,6 +334,18 @@
   <div class="rule"></div>
   <p class="blurb" id="helpBody"></p>
   <div class="acts"><button class="cta" id="helpBack">Back</button></div>
+</div>
+
+<div class="card hide" id="support">
+  <p class="lab" id="supTitle">Support the studio</p>
+  <div class="rule"></div>
+  <p class="blurb" id="supBody"></p>
+  <div class="acts">
+    <a class="cta suplink" id="supLink" href="https://engincanklmci.itch.io/keyring"
+       target="_blank" rel="noopener noreferrer">Open the itch.io page</a>
+    <button class="cta ghost" id="supBack">Back</button>
+  </div>
+  <p class="nicknote" id="supNote"></p>
 </div>
 
 <script>
@@ -418,7 +434,10 @@ var L = {
     blurb:"Keys circle one ring toward a single mark. <b>Tap as a key crosses it</b> and the piano plays that note — the music you hear is the music you play.",
     pieceSect:"choose a piece", themeSect:"theme", play:"Play", board:"Records", repMenu:"Menu",
     keysRow:"<kbd>A S D F</kbd> or tap · <kbd>T</kbd> theme · <kbd>M</kbd> mute · <kbd>Esc</kbd> pause",
-    fine:'Made in Istanbul by one person as <b>Upstate Interactive</b>. Everything is generated inside this one file — no downloads, no trackers. AI-assisted build; human direction, tuning and testing.',
+    fine:'<b>Upstate Interactive</b>. Everything is generated inside this one file — no downloads, no trackers. AI-assisted build; human direction, tuning and testing.',
+    supportBtn:"Support", supTitle:"Support the studio",
+    supBody:"Upstate Interactive is one person making small games that run offline and ask for nothing. If KEYRING gave you a good minute, a tip on the itch.io page pays for the next one — name your own price, including nothing.",
+    supLink:"Open the itch.io page", supNote:"Opens in your browser · the game itself never connects",
     score:"score", combo:"combo", piece:"piece", bar:"bar", encore:"encore ×2", encoreBig:"encore ×3",
     strings:"strings left",
     judged:{perfect:"perfect", good:"good", late:"late", miss:"missed", stray:"quiet"},
@@ -442,7 +461,10 @@ var L = {
     blurb:"Tuşlar tek bir işaretin yanından döner. <b>Bir tuş işareti geçerken dokun</b>, piyano o notayı çalsın — duyduğun müzik, çaldığın müziktir.",
     pieceSect:"parça seç", themeSect:"tema", play:"Oyna", board:"Rekorlar", repMenu:"Menü",
     keysRow:"<kbd>A S D F</kbd> veya dokun · <kbd>T</kbd> tema · <kbd>M</kbd> sessiz · <kbd>Esc</kbd> duraklat",
-    fine:'İstanbul\'da tek kişi tarafından, <b>Upstate Interactive</b> olarak yapıldı. Her şey bu tek dosyanın içinde üretilir — indirme yok, izleyici yok. Üretime yapay zekâ eşlik etti; yön, ayar ve test insandı.',
+    fine:'<b>Upstate Interactive</b>. Her şey bu tek dosyanın içinde üretilir — indirme yok, izleyici yok. Üretime yapay zekâ eşlik etti; yön, ayar ve test insandı.',
+    supportBtn:"Destekle", supTitle:"Stüdyoyu destekle",
+    supBody:"Upstate Interactive, çevrimdışı çalışan ve hiçbir şey istemeyen küçük oyunlar yapan tek bir kişi. KEYRING sana iyi bir dakika yaşattıysa, itch.io sayfasındaki bahşiş bir sonrakini getirir — fiyatı sen söylersin, sıfır da olur.",
+    supLink:"itch.io sayfasını aç", supNote:"Tarayıcında açılır · oyunun kendisi hiçbir yere bağlanmaz",
     score:"puan", combo:"kombo", piece:"parça", bar:"ölçü", encore:"bis ×2", encoreBig:"bis ×3",
     strings:"çalınan tel",
     judged:{perfect:"mükemmel", good:"iyi", late:"geç", miss:"kaçtı", stray:"sessiz"},
@@ -882,7 +904,7 @@ function pieces(){
 /* =======================================================================
    STATE
    ======================================================================= */
-var MODE = "menu";               /* menu | play | paused | report | board | help */
+var MODE = "menu";               /* menu | play | paused | report | board | help | support */
 var LEAD = 1.75;                 /* seconds a key is visible before it must be struck */
 var SWEEP = 2.42;                /* radians travelled in that time */
 var STRIKE = Math.PI / 2;        /* the mark sits at the bottom, under the thumb */
@@ -921,7 +943,8 @@ var ui = {
   hint:document.getElementById("hint"), mute:document.getElementById("muteBtn"),
   menu:document.getElementById("menu"), report:document.getElementById("report"),
   board:document.getElementById("board"), paused:document.getElementById("paused"),
-  help:document.getElementById("help"), nick:document.getElementById("nickInput")
+  help:document.getElementById("help"), nick:document.getElementById("nickInput"),
+  support:document.getElementById("support")
 };
 
 function resize(){
@@ -1354,6 +1377,7 @@ function paintMenu(){
   document.getElementById("playBtn").textContent = t("play");
   document.getElementById("boardBtn").textContent = t("board");
   document.getElementById("helpBtn").textContent = t("helpTitle");
+  document.getElementById("supportBtn").textContent = t("supportBtn");
   document.getElementById("keysRow").innerHTML = t("keysRow");
   document.getElementById("fine").innerHTML = t("fine");
   document.getElementById("hint").textContent = t("hint");
@@ -1452,7 +1476,7 @@ function showBoard(from){
   document.getElementById("localNote").textContent = t("localNote");
   document.getElementById("boardPlay").textContent = t("play");
   document.getElementById("boardBack").textContent = t("helpBack");
-  hide(ui.menu); hide(ui.report); hide(ui.paused); hide(ui.help);
+  hide(ui.menu); hide(ui.report); hide(ui.paused); hide(ui.help); hide(ui.support);
   /* MODE has to follow the card that is on screen: the Android wrapper reads it to decide
      whether the back button leaves the app, and backstep() walks out of the board by name. */
   show(ui.board); MODE = "board";
@@ -1460,14 +1484,28 @@ function showBoard(from){
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
 
 function toMenu(){
-  hide(ui.report); hide(ui.board); hide(ui.help); hide(ui.paused);
+  hide(ui.report); hide(ui.board); hide(ui.help); hide(ui.paused); hide(ui.support);
   show(ui.menu); MODE = "menu"; paintMenu();
+}
+/* The card is painted, not templated: if the copy were only written when the card opens,
+   switching language while it is on screen would leave English text under a Turkish UI. */
+function paintSupport(){
+  document.getElementById("supTitle").textContent = t("supTitle");
+  document.getElementById("supBody").textContent = t("supBody");
+  document.getElementById("supLink").textContent = t("supLink");
+  document.getElementById("supNote").textContent = t("supNote");
+  document.getElementById("supBack").textContent = t("helpBack");
+}
+function showSupport(){
+  paintSupport();
+  hide(ui.menu); hide(ui.report); hide(ui.board); hide(ui.help);
+  show(ui.support); MODE = "support";
 }
 function showHelp(){
   document.getElementById("helpTitle").textContent = t("helpTitle");
   document.getElementById("helpBody").innerHTML = t("helpBody");
   document.getElementById("helpBack").textContent = t("helpBack");
-  hide(ui.menu); hide(ui.report); hide(ui.board);
+  hide(ui.menu); hide(ui.report); hide(ui.board); hide(ui.support);
   show(ui.help); MODE = "help";
 }
 function pause(){
@@ -1547,6 +1585,7 @@ function backstep(){
   if (MODE === "paused") { resume(); return; }
   if (MODE === "board") { hide(ui.board); show(boardFrom === "report" ? ui.report : ui.menu); MODE = boardFrom === "report" ? "report" : "menu"; return; }
   if (MODE === "help") { hide(ui.help); show(ui.menu); MODE = "menu"; return; }
+  if (MODE === "support") { hide(ui.support); show(ui.menu); MODE = "menu"; paintMenu(); return; }
   /* menu and report are the leaving points: stay silent so the wrapper can exit */
 }
 
@@ -1565,6 +1604,8 @@ document.getElementById("boardBtn").addEventListener("click", function(){ showBo
 document.getElementById("repBoard").addEventListener("click", function(){ showBoard("report"); });
 document.getElementById("repMenu").addEventListener("click", toMenu);
 document.getElementById("helpBtn").addEventListener("click", showHelp);
+document.getElementById("supportBtn").addEventListener("click", showSupport);
+document.getElementById("supBack").addEventListener("click", function(){ backstep(); });
 document.getElementById("helpBack").addEventListener("click", function(){ backstep(); });
 document.getElementById("boardPlay").addEventListener("click", function(){ hide(ui.board); startRun(); });
 document.getElementById("boardBack").addEventListener("click", function(){ backstep(); });
@@ -1627,6 +1668,7 @@ function applyLang(){
   paintMenu();
   if (MODE === "report") { document.getElementById("repRank").innerHTML = rankHTML(S.score); }
   if (MODE === "board") showBoard(boardFrom);
+  if (MODE === "support") paintSupport();
   if (MODE === "play") paintHud(true);
 }
 (function boot(){
@@ -1651,7 +1693,7 @@ window.__game = {
   notes:function(){ return S.piece ? S.piece.notes.length : 0; },
   now:function(){ return S.now; },
   jump:function(t){ if (S.piece) S.now = t; },
-  board:showBoard, theme:setTheme, lang:function(l){ lang = l; applyLang(); },
+  board:showBoard, theme:setTheme, support:showSupport, lang:function(l){ lang = l; applyLang(); },
   strings:function(){ return L; },
   reset:function(){ save.board = {}; save.nick = ""; persist(); },
   fps:function(){ return fps; },
